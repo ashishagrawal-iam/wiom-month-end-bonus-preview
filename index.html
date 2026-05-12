@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Month-end Bonus — Interactive Review</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --brand-primary: #E91E8C;
+      --brand-secondary: #6B1F47;
+      --brand-tint: #FFE5F6;
+      --bg-screen: #FAF9FC;
+      --bg-surface: #FFFFFF;
+      --bg-positive: #E1FAED;
+      --bg-info: #F1E5FF;
+      --bg-subtle: #F1EDF7;
+      --state-positive: #2BAA67;
+      --text-primary: #1A1A1A;
+      --text-secondary: #6B7280;
+      --text-tertiary: #9CA3AF;
+      --stroke-primary: #E5E5E5;
+      --stroke-subtle: #EFEFEF;
+      --backend-yellow: #FEF3C7;
+      --backend-yellow-strong: #D97706;
+      --backend-yellow-border: #FCD34D;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Noto Sans Devanagari", -apple-system, sans-serif;
+      background: linear-gradient(135deg, #F0EAF8 0%, #FFE5F6 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 32px 16px 96px;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .hindi { font-family: "Noto Sans Devanagari", sans-serif; }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    /* ===== Header ===== */
+    .page-header { text-align: center; margin-bottom: 32px; }
+
+    .page-header .eyebrow {
+      display: inline-block;
+      background: var(--brand-primary);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .page-header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--brand-secondary);
+      margin-bottom: 10px;
+    }
+
+    .page-header .sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 18px;
+    }
+
+    .pr-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border: 1px solid var(--stroke-primary);
+      color: var(--brand-secondary);
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    /* ===== Layout: prototype on left, info on right ===== */
+    .prototype-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .prototype-layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    /* ===== Scenario picker ===== */
+    .scenarios {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+
+    .scenarios .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .scenario-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-screen);
+      border: 1.5px solid var(--stroke-primary);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      transition: all 0.15s;
+      margin-bottom: 8px;
+    }
+
+    .scenario-btn:hover { border-color: var(--brand-primary); }
+
+    .scenario-btn.active {
+      background: var(--brand-tint);
+      border-color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    .scenario-btn .sub {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    /* ===== Phone Frame ===== */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .phone {
+      width: 340px;
+      background: var(--bg-screen);
+      border-radius: 40px;
+      padding: 12px;
+      box-shadow:
+        0 0 0 8px #1a1a1a,
+        0 0 0 9px #444,
+        0 24px 48px -12px rgba(0,0,0,0.4);
+      position: relative;
+    }
+
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 24px;
+      background: #1a1a1a;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+      z-index: 5;
+    }
+
+    .phone-content {
+      background: var(--bg-screen);
+      border-radius: 30px;
+      overflow: hidden;
+      height: 680px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+    }
+
+    .status-bar {
+      height: 32px;
+      background: var(--bg-screen);
+      flex-shrink: 0;
+    }
+
+    /* ===== Screen view transitions ===== */
+    .screen-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeSlide 0.32s ease-out;
+    }
+
+    .screen-view.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ===== Common ===== */
+    .scroll-content {
+      flex: 1;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .cta-bar {
+      padding: 16px 20px 24px;
+      background: var(--bg-screen);
+      flex-shrink: 0;
+    }
+
+    .cta-btn {
+      width: 100%;
+      background: var(--brand-primary);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .cta-btn:hover { box-shadow: 0 4px 12px rgba(233, 30, 140, 0.3); }
+    .cta-btn:active { transform: scale(0.98); }
+
+    /* ===== Lottery Sunset hero icon ===== */
+    .hero-icon-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 16px 0 0;
+    }
+
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      background: var(--brand-tint);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .hero-icon .rupee {
+      font-size: 48px;
+      color: var(--brand-primary);
+      font-weight: 700;
+      font-family: "Noto Sans Devanagari", sans-serif;
+    }
+
+    .hero-icon .pause-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 34px;
+      height: 34px;
+      background: var(--brand-primary);
+      border: 3px solid var(--bg-screen);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-icon .pause-badge::before,
+    .hero-icon .pause-badge::after {
+      content: '';
+      width: 3px;
+      height: 12px;
+      background: white;
+      border-radius: 1px;
+    }
+
+    .hero-icon .pause-badge::before { margin-right: 3px; }
+
+    .screen-heading {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .bullet-card {
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bullet-card.pink { background: var(--brand-tint); }
+    .bullet-card.lavender { background: var(--bg-info); }
+
+    .bullet-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .bullet-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--brand-primary);
+      border-radius: 50%;
+      margin-top: 9px;
+      flex-shrink: 0;
+    }
+
+    .bullet-text {
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    /* ===== Top bar (Bonus Detail) ===== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      background: var(--bg-screen);
+      border-bottom: 1px solid var(--stroke-subtle);
+      flex-shrink: 0;
+    }
+
+    .top-bar .back {
+      font-size: 22px;
+      color: var(--text-primary);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .top-bar .back:hover { background: var(--bg-subtle); }
+
+    .top-bar .title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* ===== Hero amount card ===== */
+    .hero-amount-card {
+      background: var(--bg-surface);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-amount-card .caption {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .hero-amount-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-amount-row .badge {
+      width: 48px;
+      height: 48px;
+      background: var(--bg-positive);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--state-positive);
+    }
+
+    .hero-amount-row .amount {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--state-positive);
+    }
+
+    .hero-amount-card .date {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ===== Breakdown card ===== */
+    .breakdown-card {
+      background: var(--brand-tint);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .breakdown-card .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+
+    .stat-row .label { color: var(--text-primary); }
+    .stat-row .value { font-weight: 700; }
+    .stat-row .value.green { color: var(--state-positive); }
+
+    .breakdown-divider {
+      height: 1px;
+      background: var(--stroke-primary);
+    }
+
+    .math-line {
+      text-align: center;
+      font-weight: 700;
+      color: var(--brand-primary);
+      font-size: 16px;
+    }
+
+    /* ===== Note card ===== */
+    .note-card {
+      background: var(--bg-info);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .note-card .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .note-bullet {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .note-bullet .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--brand-primary);
+      border-radius: 50%;
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .note-bullet .text {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    /* ===== End-of-flow screen ===== */
+    .end-screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .end-screen.active { display: flex; }
+
+    .end-screen .check {
+      width: 64px;
+      height: 64px;
+      background: var(--bg-positive);
+      color: var(--state-positive);
+      border-radius: 50%;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .end-screen .heading {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .end-screen .sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* ===== Phone controls (under phone) ===== */
+    .phone-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .restart-btn {
+      background: white;
+      border: 1px solid var(--stroke-primary);
+      color: var(--brand-secondary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .restart-btn:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+
+    .current-route {
+      font-family: "JetBrains Mono", "Menlo", monospace;
+      font-size: 12px;
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: var(--brand-secondary);
+    }
+
+    /* ===== Info panel (right column) ===== */
+    .info-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .info-card {
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .info-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--brand-secondary);
+      margin-bottom: 6px;
+    }
+
+    .info-card .meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .info-card .description {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .data-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .data-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-screen);
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .data-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-family: "Inter", sans-serif;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .data-pill.backend { background: #DBEAFE; color: #1E40AF; }
+    .data-pill.hardcoded { background: var(--backend-yellow); color: var(--backend-yellow-strong); }
+
+    code {
+      font-family: "JetBrains Mono", "Menlo", monospace;
+      font-size: 12.5px;
+      background: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--brand-secondary);
+    }
+
+    /* ===== Backend callout ===== */
+    .callout {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+      border: 1px solid var(--backend-yellow-border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-top: 48px;
+    }
+
+    .callout .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .callout .icon {
+      width: 40px;
+      height: 40px;
+      background: var(--backend-yellow-strong);
+      color: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .callout h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #78350F;
+    }
+
+    .callout p {
+      color: #92400E;
+      font-size: 14.5px;
+      margin-bottom: 16px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .data-table thead { background: var(--bg-subtle); }
+
+    .data-table th, .data-table td {
+      padding: 12px 16px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--stroke-subtle);
+      font-size: 13px;
+    }
+
+    .data-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .data-table tbody tr:last-child td { border-bottom: none; }
+
+    .status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status.ok { background: #DBEAFE; color: #1E40AF; }
+    .status.todo { background: var(--backend-yellow); color: var(--backend-yellow-strong); }
+
+    /* ===== Hint pulse on CTA ===== */
+    .hint-pulse {
+      animation: pulseRing 1.6s ease-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(233, 30, 140, 0.5); }
+      70% { box-shadow: 0 0 0 12px rgba(233, 30, 140, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(233, 30, 140, 0); }
+    }
+
+    .footnote {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== Wallet ledger ===== */
+    .balance-card {
+      background: var(--brand-primary);
+      color: white;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .balance-card .label {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .balance-card .balance {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .balance-card .help {
+      font-size: 11.5px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .ledger-section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .ledger-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-row {
+      background: var(--bg-surface);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+      border: 1.5px solid transparent;
+    }
+
+    .tx-row.tappable:hover {
+      background: var(--brand-tint);
+      border-color: var(--brand-primary);
+    }
+
+    .tx-row.tappable:active {
+      transform: scale(0.99);
+    }
+
+    .tx-row .tx-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .tx-row .tx-icon.bonus {
+      background: var(--bg-positive);
+      color: var(--state-positive);
+    }
+
+    .tx-row .tx-icon.reward {
+      background: var(--bg-info);
+      color: var(--brand-primary);
+    }
+
+    .tx-row .tx-icon.debit {
+      background: #FFE5E7;
+      color: #D63B3B;
+    }
+
+    .tx-row .tx-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tx-row .tx-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-row .tx-date {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .tx-row .tx-amount {
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .tx-row .tx-amount.credit { color: var(--state-positive); }
+    .tx-row .tx-amount.debit { color: #D63B3B; }
+
+    .tx-row.tappable::after {
+      content: '›';
+      font-size: 22px;
+      color: var(--text-tertiary);
+      margin-left: 4px;
+      line-height: 1;
+    }
+
+    .tappable-badge {
+      display: inline-block;
+      background: var(--brand-primary);
+      color: white;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+      animation: bounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="page-header">
+      <div class="eyebrow">PR #43 — Interactive Review</div>
+      <h1>Month-end Bonus Flow</h1>
+      <p class="sub">Pick a scenario on the left. Then tap the buttons inside the phone — the CTAs and back arrows actually navigate, just like the real app.</p>
+      <a class="pr-link" href="https://github.com/wiom-tech/Technician-App/pull/43" target="_blank">
+        <span>↗</span> View PR on GitHub
+      </a>
+    </header>
+
+    <div class="prototype-layout">
+
+      <!-- ============ LEFT: Phone + scenario picker ============ -->
+      <div>
+        <div class="scenarios">
+          <div class="label">Scenarios</div>
+          <button class="scenario-btn active" data-scenario="lottery">
+            Lottery Sunset takeover
+            <span class="sub">After first successful ticket close (2-page flow)</span>
+          </button>
+          <button class="scenario-btn" data-scenario="wallet">
+            Wallet ledger → tap row
+            <span class="sub">Transaction list as entry point — tap a bonus row to open the detail</span>
+          </button>
+          <button class="scenario-btn" data-scenario="bonusJune">
+            1 जून auto-takeover
+            <span class="sub">Direct entry — May payout detail (with "next fix on 1 जुलाई" note)</span>
+          </button>
+          <button class="scenario-btn" data-scenario="bonusJuly">
+            1 जुलाई auto-takeover
+            <span class="sub">Direct entry — June payout, final (note hides next-fix bullet)</span>
+          </button>
+        </div>
+
+        <div class="phone-stage">
+          <div class="phone">
+            <div class="phone-content">
+              <div class="status-bar"></div>
+
+              <!-- ===== Lottery Page 1 ===== -->
+              <div class="screen-view" data-view="lottery-1">
+                <div class="scroll-content">
+                  <div class="hero-icon-wrap">
+                    <div class="hero-icon">
+                      <span class="rupee">₹</span>
+                      <span class="pause-badge"></span>
+                    </div>
+                  </div>
+                  <div class="screen-heading hindi">लॉटरी नहीं, अब फिक्स रकम मिलेगी</div>
+                  <div class="bullet-card pink">
+                    <div class="bullet-item">
+                      <div class="bullet-dot"></div>
+                      <div class="bullet-text hindi">लॉटरी अभी रोक दी गई है।</div>
+                    </div>
+                    <div class="bullet-item">
+                      <div class="bullet-dot"></div>
+                      <div class="bullet-text hindi">महीने के अंत में आपको काम के हिसाब से एक फिक्स रकम मिलेगी।</div>
+                    </div>
+                    <div class="bullet-item">
+                      <div class="bullet-dot"></div>
+                      <div class="bullet-text hindi">यह रकम अगले दो महीने मिलेगी, जो 1 जून और 1 जुलाई को आपके अकाउंट में आ जाएगी।</div>
+                    </div>
+                    <div class="bullet-item">
+                      <div class="bullet-dot"></div>
+                      <div class="bullet-text hindi">अगस्त से आपका पेमेंट CSP की तरफ से आएगा।</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="cta-bar">
+                  <button class="cta-btn hindi hint-pulse" data-action="next" data-target="lottery-2">ठीक है</button>
+                </div>
+              </div>
+
+              <!-- ===== Lottery Page 2 ===== -->
+              <div class="screen-view" data-view="lottery-2">
+                <div class="scroll-content">
+                  <div class="hero-icon-wrap">
+                    <div class="hero-icon">
+                      <span class="rupee">₹</span>
+                      <span class="pause-badge"></span>
+                    </div>
+                  </div>
+                  <div class="screen-heading hindi">फिक्स रकम कैसे तय होगी?</div>
+                  <div class="bullet-card lavender">
+                    <div class="bullet-item">
+                      <div class="bullet-dot"></div>
+                      <div class="bullet-text hindi">तय समय में पूरा किए गए हर टास्क पर ₹20 मिलेंगे।</div>
+                    </div>
+                    <div class="bullet-item">
+                      <div class="bullet-dot"></div>
+                      <div class="bullet-text hindi">महीने के अंत में आपके सफल टास्क की गिनती होगी और कुल रकम आपके अकाउंट में आ जाएगी।</div>
+                    </div>
+                    <div class="bullet-item">
+                      <div class="bullet-dot"></div>
+                      <div class="bullet-text hindi">ध्यान रखें: हर टास्क तय समय में पूरा करना ज़रूरी है।</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="cta-bar">
+                  <button class="cta-btn hindi hint-pulse" data-action="finish">समझ गया</button>
+                </div>
+              </div>
+
+              <!-- ===== Wallet Ledger ===== -->
+              <div class="screen-view" data-view="wallet-ledger">
+                <div class="top-bar">
+                  <span class="back" data-action="back" title="Back">←</span>
+                  <span class="title hindi">पैसे</span>
+                </div>
+                <div class="scroll-content">
+                  <div class="balance-card">
+                    <span class="label hindi">अभी का बैलेंस</span>
+                    <span class="balance">₹3,200</span>
+                    <span class="help hindi">पैसे निकालने के लिए नीचे ट्रांज़ैक्शन देखें।</span>
+                  </div>
+
+                  <div class="ledger-section-label hindi">हाल की लेन-देन</div>
+
+                  <div class="ledger-list">
+                    <div class="tx-row tappable" data-action="navigate" data-target="bonus-july">
+                      <div class="tx-icon bonus">₹</div>
+                      <div class="tx-body">
+                        <div class="tx-label hindi">जून का फिक्स पेमेंट <span class="tappable-badge">TAP</span></div>
+                        <div class="tx-date hindi">1 जुलाई 2026</div>
+                      </div>
+                      <div class="tx-amount credit">₹2,860</div>
+                    </div>
+
+                    <div class="tx-row tappable" data-action="navigate" data-target="bonus-june">
+                      <div class="tx-icon bonus">₹</div>
+                      <div class="tx-body">
+                        <div class="tx-label hindi">मई का फिक्स पेमेंट <span class="tappable-badge">TAP</span></div>
+                        <div class="tx-date hindi">1 जून 2026</div>
+                      </div>
+                      <div class="tx-amount credit">₹2,400</div>
+                    </div>
+
+                    <div class="tx-row">
+                      <div class="tx-icon reward">★</div>
+                      <div class="tx-body">
+                        <div class="tx-label hindi">इंस्टॉल पूरा हुआ</div>
+                        <div class="tx-date hindi">10 मई 2026</div>
+                      </div>
+                      <div class="tx-amount credit">₹500</div>
+                    </div>
+
+                    <div class="tx-row">
+                      <div class="tx-icon reward">★</div>
+                      <div class="tx-body">
+                        <div class="tx-label hindi">सर्विस ठीक हुई</div>
+                        <div class="tx-date hindi">8 मई 2026</div>
+                      </div>
+                      <div class="tx-amount credit">₹300</div>
+                    </div>
+
+                    <div class="tx-row">
+                      <div class="tx-icon debit">↓</div>
+                      <div class="tx-body">
+                        <div class="tx-label hindi">पैसे निकाले</div>
+                        <div class="tx-date hindi">7 मई 2026</div>
+                      </div>
+                      <div class="tx-amount debit">−₹1,000</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== Bonus Detail — June ===== -->
+              <div class="screen-view" data-view="bonus-june">
+                <div class="top-bar">
+                  <span class="back" data-action="back" title="Back">←</span>
+                  <span class="title hindi">महीने का बोनस</span>
+                </div>
+                <div class="scroll-content">
+                  <div class="hero-amount-card">
+                    <div class="caption hindi">मई का फिक्स पेमेंट</div>
+                    <div class="hero-amount-row">
+                      <div class="badge">₹</div>
+                      <div class="amount">₹2,400</div>
+                    </div>
+                    <div class="date hindi">1 जून 2026 को आपके अकाउंट में आया।</div>
+                  </div>
+                  <div class="breakdown-card">
+                    <div class="card-title hindi">आपके काम का हिसाब</div>
+                    <div class="stat-row">
+                      <span class="label hindi">कुल टास्क पर काम किया</span>
+                      <span class="value">150</span>
+                    </div>
+                    <div class="stat-row">
+                      <span class="label hindi">तय समय में पूरे हुए</span>
+                      <span class="value green">120</span>
+                    </div>
+                    <div class="breakdown-divider"></div>
+                    <div class="math-line">120 × ₹20 = ₹2,400</div>
+                  </div>
+                  <div class="note-card">
+                    <div class="card-title hindi">अगली पेमेंट कब?</div>
+                    <div class="note-bullet">
+                      <div class="dot"></div>
+                      <div class="text hindi">अगली फिक्स रकम 1 जुलाई को आपके अकाउंट में आ जाएगी।</div>
+                    </div>
+                    <div class="note-bullet">
+                      <div class="dot"></div>
+                      <div class="text hindi">अगस्त से आपकी पेमेंट CSP तय करेंगे और उनके माध्यम से ही मिलेगी।</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== Bonus Detail — July ===== -->
+              <div class="screen-view" data-view="bonus-july">
+                <div class="top-bar">
+                  <span class="back" data-action="back" title="Back">←</span>
+                  <span class="title hindi">महीने का बोनस</span>
+                </div>
+                <div class="scroll-content">
+                  <div class="hero-amount-card">
+                    <div class="caption hindi">जून का फिक्स पेमेंट</div>
+                    <div class="hero-amount-row">
+                      <div class="badge">₹</div>
+                      <div class="amount">₹2,860</div>
+                    </div>
+                    <div class="date hindi">1 जुलाई 2026 को आपके अकाउंट में आया।</div>
+                  </div>
+                  <div class="breakdown-card">
+                    <div class="card-title hindi">आपके काम का हिसाब</div>
+                    <div class="stat-row">
+                      <span class="label hindi">कुल टास्क पर काम किया</span>
+                      <span class="value">168</span>
+                    </div>
+                    <div class="stat-row">
+                      <span class="label hindi">तय समय में पूरे हुए</span>
+                      <span class="value green">143</span>
+                    </div>
+                    <div class="breakdown-divider"></div>
+                    <div class="math-line">143 × ₹20 = ₹2,860</div>
+                  </div>
+                  <div class="note-card">
+                    <div class="card-title hindi">अगली पेमेंट कब?</div>
+                    <div class="note-bullet">
+                      <div class="dot"></div>
+                      <div class="text hindi">अगस्त से आपकी पेमेंट CSP तय करेंगे और उनके माध्यम से ही मिलेगी।</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== End / Reset ===== -->
+              <div class="end-screen" data-view="end">
+                <div class="check">✓</div>
+                <div class="heading hindi">हो गया!</div>
+                <div class="sub">Flow dismissed. Pick another scenario on the left or restart this one.</div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="phone-controls">
+            <button class="restart-btn" id="restartBtn">↻ Restart scenario</button>
+            <span class="current-route" id="currentRoute">lottery-1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ RIGHT: Info panel ============ -->
+      <div class="info-panel">
+
+        <!-- Lottery info -->
+        <div class="info-card" data-info="lottery">
+          <h3>Lottery Sunset takeover</h3>
+          <div class="meta">2-page flow · shown once after first ticket close</div>
+          <div class="description">
+            Auto-presented when the technician closes their first INSTALL, RESTORE, or NETBOX_PICKUP after the lottery cutoff. Page 1 announces the change, Page 2 explains the math. <strong>Both pages share the same takeover pattern</strong> — hero icon → heading → bullet card → primary CTA.
+          </div>
+          <ul class="data-list">
+            <li><span class="data-pill backend">CLIENT</span> All copy + visuals are static — no backend dependency for this screen.</li>
+            <li><span class="data-pill hardcoded">HARDCODED</span> The "₹20 per task" line on page 2 is a string literal and must stay in sync with the backend rate used on the detail screen.</li>
+            <li><span class="data-pill backend">HOST</span> Trigger / once-only gating lives in the host flows (close handlers), not in this composable.</li>
+          </ul>
+        </div>
+
+        <!-- Wallet ledger info -->
+        <div class="info-card" data-info="wallet" style="display:none;">
+          <h3>Wallet ledger → tap row</h3>
+          <div class="meta">Organic entry point — technician opens wallet and taps a bonus row</div>
+          <div class="description">
+            The same <code>MonthlyBonusDetailScreen</code> is reachable two ways: (a) auto-takeover on 1 जून / 1 जुलाई when the credit lands, and (b) tap-through from the wallet ledger row. The badged rows above are the two <code>MONTHLY_FIXED_BONUS</code> transactions — tap either to drill in. The back arrow on the detail returns to this ledger, just like in the real app.
+          </div>
+          <ul class="data-list">
+            <li><span class="data-pill backend">BACKEND</span> The transaction list comes from <code>GET /wallet/transactions</code> — see <code>app/src/mock/assets/mocks/wallet/transactions.json</code> for the field-name spec.</li>
+            <li><span class="data-pill backend">BACKEND</span> Only rows with <code>rewardType = "MONTHLY_FIXED_BONUS"</code> open the detail screen. Other transaction types (install reward, restore reward, withdrawals) currently no-op on tap.</li>
+            <li><span class="data-pill hardcoded">DEMO</span> Balance "₹3,200" shown above is illustrative only — the real wallet home pulls from <code>GET /wallet/details</code>.</li>
+          </ul>
+        </div>
+
+        <!-- Bonus June info -->
+        <div class="info-card" data-info="bonusJune" style="display:none;">
+          <h3>Monthly Bonus Detail — 1 जून (May payout)</h3>
+          <div class="meta">Auto-takeover on 1 जून · also reachable from wallet ledger tap</div>
+          <div class="description">
+            The full disbursement view for May's fixed payment, credited on 1 जून. Hero amount + work breakdown + note card. The note card answers <em>"अगली पेमेंट कब?"</em> with <strong>both</strong> bullets — next fix on 1 जुलाई, and the August CSP handoff.
+          </div>
+          <ul class="data-list">
+            <li><span class="data-pill backend">BACKEND</span> <code>tx.amount</code> = 2400.00 → "₹2,400"</li>
+            <li><span class="data-pill backend">BACKEND</span> <code>tx.tasksTotal</code> = 150</li>
+            <li><span class="data-pill backend">BACKEND</span> <code>tx.tasksSuccessful</code> = 120</li>
+            <li><span class="data-pill backend">BACKEND</span> <code>tx.time</code> = 2026-06-01 → drives the "मई का फिक्स पेमेंट" caption and date</li>
+            <li><span class="data-pill hardcoded">HARDCODED</span> <code>RUPEES_PER_TASK</code> = 20 → must move to backend before merge</li>
+          </ul>
+        </div>
+
+        <!-- Bonus July info -->
+        <div class="info-card" data-info="bonusJuly" style="display:none;">
+          <h3>Monthly Bonus Detail — 1 जुलाई (June payout, final)</h3>
+          <div class="meta">Auto-takeover on 1 जुलाई · the last fix payment before CSP handoff</div>
+          <div class="description">
+            June's payout, credited on 1 जुलाई. Same composable as June, but the note card shows <strong>only the August CSP handoff bullet</strong> — there's no "next fix amount" because July <em>is</em> the last one. Branch logic: <code>tx.time.month >= 7</code> → suppress the next-payment line.
+          </div>
+          <ul class="data-list">
+            <li><span class="data-pill backend">BACKEND</span> <code>tx.amount</code> = 2860.00 → "₹2,860"</li>
+            <li><span class="data-pill backend">BACKEND</span> <code>tx.tasksTotal</code> = 168</li>
+            <li><span class="data-pill backend">BACKEND</span> <code>tx.tasksSuccessful</code> = 143</li>
+            <li><span class="data-pill backend">BACKEND</span> <code>tx.time</code> = 2026-07-01 → drives caption, date, <strong>and</strong> the last-payout branch</li>
+            <li><span class="data-pill hardcoded">HARDCODED</span> <code>RUPEES_PER_TASK</code> = 20 — same constant as June</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============ BACKEND CALLOUT (full width) ============ -->
+    <div class="callout">
+      <div class="header">
+        <div class="icon">!</div>
+        <h3>Backend wiring required before merge</h3>
+      </div>
+      <p>
+        Three of the four numbers on the bonus detail screen are already wired to the transactions API. One is hardcoded on the client and <strong>must move to backend</strong> so the rate isn't baked into the APK.
+      </p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Value</th>
+            <th>Source today</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>tx.amount</code></td>
+            <td>Backend — <code>amount</code> on the transaction row</td>
+            <td><span class="status ok">Wired</span></td>
+            <td>No change</td>
+          </tr>
+          <tr>
+            <td><code>tx.tasksTotal</code></td>
+            <td>Backend — <code>tasksTotal</code> on the transaction row</td>
+            <td><span class="status ok">Wired</span></td>
+            <td>No change</td>
+          </tr>
+          <tr>
+            <td><code>tx.tasksSuccessful</code></td>
+            <td>Backend — <code>tasksSuccessful</code> on the transaction row</td>
+            <td><span class="status ok">Wired</span></td>
+            <td>No change</td>
+          </tr>
+          <tr>
+            <td><code>RUPEES_PER_TASK = 20</code></td>
+            <td>Hardcoded constant in <code>MonthlyBonusDetailScreen.kt</code></td>
+            <td><span class="status todo">TODO</span></td>
+            <td>
+              Add a <code>ratePerTask</code> field on the <code>MONTHLY_FIXED_BONUS</code> transaction row. Read from <code>tx.ratePerTask</code> in the screen, delete the constant and the amount-derived fallback for <code>tasksSuccessful</code>.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top: 16px;">
+        📋 The mock JSON at <code>app/src/mock/assets/mocks/wallet/transactions.json</code> is the field-name spec the backend should match. Search the diff for <code>TODO(backend)</code> / <code>BACKEND WIRING</code> — three cross-referenced markers in <code>MonthlyBonusDetailScreen.kt</code>.
+      </p>
+    </div>
+
+    <p class="footnote">PR #43 · <a href="https://github.com/wiom-tech/Technician-App/pull/43" style="color: var(--brand-primary);">github.com/wiom-tech/Technician-App/pull/43</a></p>
+
+  </div>
+
+  <script>
+    /* ====== Scenario state machine ====== */
+    const scenarios = {
+      lottery:    { start: 'lottery-1' },
+      wallet:     { start: 'wallet-ledger' },
+      bonusJune:  { start: 'bonus-june' },
+      bonusJuly:  { start: 'bonus-july' },
+    };
+
+    let activeScenario = 'lottery';
+    let currentView = scenarios.lottery.start;
+    let backStack = [];
+
+    const phone = document.querySelector('.phone-content');
+    const routeLabel = document.getElementById('currentRoute');
+
+    function showView(viewName) {
+      phone.querySelectorAll('.screen-view, .end-screen').forEach(v => v.classList.remove('active'));
+      const target = phone.querySelector(`[data-view="${viewName}"]`);
+      if (target) target.classList.add('active');
+      currentView = viewName;
+      routeLabel.textContent = viewName;
+    }
+
+    function showInfoCard(scenarioKey) {
+      document.querySelectorAll('.info-card[data-info]').forEach(card => {
+        card.style.display = (card.dataset.info === scenarioKey) ? 'block' : 'none';
+      });
+    }
+
+    function activateScenario(key) {
+      activeScenario = key;
+      backStack = [];
+      const cfg = scenarios[key];
+      showView(cfg.start);
+      showInfoCard(key);
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scenario === key);
+      });
+    }
+
+    /* ====== Wire up controls ====== */
+    document.querySelectorAll('.scenario-btn').forEach(btn => {
+      btn.addEventListener('click', () => activateScenario(btn.dataset.scenario));
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      activateScenario(activeScenario);
+    });
+
+    // Action handlers inside the phone
+    phone.addEventListener('click', e => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const action = el.dataset.action;
+      if (action === 'next' || action === 'navigate') {
+        // Push current view onto the back stack, then move forward
+        backStack.push(currentView);
+        showView(el.dataset.target);
+      } else if (action === 'back') {
+        // Pop the stack; if empty, dismiss the flow
+        const prev = backStack.pop();
+        if (prev) showView(prev); else showView('end');
+      } else if (action === 'finish') {
+        showView('end');
+      }
+    });
+
+    // Init
+    activateScenario('lottery');
+  </script>
+</body>
+</html>
